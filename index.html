@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hera's Special Day ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-primary: #f472b6;
+            --pink-light: #fce7f3;
+            --pink-dark: #db2777;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--pink-light) 0%, #fbcfe8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none; /* Kita akan pakai custom cursor */
+        }
+
+        .cursive { font-family: 'Dancing Script', cursive; }
+
+        /* Custom Cursor Trail */
+        .cursor-dot {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--pink-primary);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s;
+        }
+
+        .trail {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            font-size: 1.2rem;
+            animation: fadeUp 1s forwards;
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+        }
+
+        /* Envelope Styles */
+        #envelope-wrapper {
+            transition: all 1s ease-in-out;
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #fdf2f8;
+            border: 2px solid var(--pink-primary);
+            border-radius: 0 0 10px 10px;
+            cursor: pointer;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            width: 0;
+            height: 0;
+            border-left: 152px solid transparent;
+            border-right: 152px solid transparent;
+            border-top: 100px solid var(--pink-primary);
+            z-index: 2;
+            transition: transform 0.5s;
+            transform-origin: top;
+        }
+
+        .envelope.open::before {
+            transform: rotateX(180deg) translateY(2px);
+            z-index: 0;
+        }
+
+        /* Cake & Flame */
+        .flame {
+            width: 15px;
+            height: 25px;
+            background: #ef4444;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 15px #f59e0b;
+            animation: flicker 0.6s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Gift Box */
+        .gift-box {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            background: var(--pink-primary);
+            border-radius: 5px;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+        }
+
+        .gift-box::before { /* Ribbon Horizontal */
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 20px;
+            background: white;
+            top: 40px;
+        }
+
+        .gift-box::after { /* Ribbon Vertical */
+            content: '';
+            position: absolute;
+            height: 100%;
+            width: 20px;
+            background: white;
+            left: 40px;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        .hidden-section {
+            display: none;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s ease-out;
+        }
+
+        .show-section {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center overflow-hidden">
+
+    <!-- Custom Cursor -->
+    <div id="cursor" class="cursor-dot"></div>
+
+    <!-- 1. ENVELOPE SECTION -->
+    <div id="envelope-section" class="flex flex-col items-center z-50">
+        <p class="mb-6 text-pink-600 font-bold animate-pulse">Hari ini spesial banget… karena kamu ulang tahun, Hera 🎉 Klik untuk buka ya!</p>
+        <div class="envelope" onclick="openEnvelope(this)">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <span class="text-pink-400 font-bold text-xl">For Hera 💌</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN CARD SECTION -->
+    <div id="main-card" class="hidden-section max-w-xl w-full mx-4 z-40">
+        <div class="bg-white/80 backdrop-blur-md rounded-[3rem] p-8 shadow-2xl border-4 border-white text-center relative overflow-hidden">
+            
+            <!-- Floating Elements -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-pink-300 via-pink-500 to-pink-300"></div>
+            
+            <h1 class="cursive text-5xl md:text-6xl text-pink-600 mb-2 mt-4">Happy Birthday🎂</h1>
+            <h2 class="text-2xl font-bold text-gray-700 uppercase tracking-widest mb-6">Hera Herlina</h2>
+
+            <!-- Cake Interaction -->
+            <div id="cake-area" class="mb-8 flex flex-col items-center">
+                <div class="relative w-40 h-32 mb-4">
+                    <!-- Candle -->
+                    <div id="candle" class="absolute -top-12 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                        <div id="flame" class="flame cursor-pointer" onclick="blowCandle()"></div>
+                        <div class="w-4 h-12 bg-yellow-400 rounded-sm"></div>
+                    </div>
+                    <!-- Cake layers -->
+                    <div class="absolute bottom-0 w-full h-16 bg-pink-400 rounded-t-lg"></div>
+                    <div class="absolute bottom-16 left-2 w-[calc(100%-16px)] h-10 bg-pink-300 rounded-t-lg"></div>
+                    <div class="absolute bottom-26 left-4 w-[calc(100%-32px)] h-6 bg-pink-200 rounded-t-lg"></div>
+                </div>
+                <p id="cake-instruction" class="text-gray-500 text-sm italic">Yuk buat satu doa terbaikmu hari ini… lalu tiup lilinnya 🎂✨</p>
+            </div>
+
+            <!-- Fun Fact Section (Hidden until blow) -->
+            <div id="fun-fact" class="hidden opacity-0 transition-opacity duration-1000 bg-pink-50 rounded-2xl p-4 mb-6 border border-pink-100">
+                <h3 class="font-bold text-pink-600 mb-1">Status Kelahiran: Spesial ✨</h3>
+                <p class="text-sm text-gray-600">
+                      Hari ini bukan cuma ganti angka usia.
+    Tapi tentang bertambahnya pengalaman, cerita, dan pencapaian kamu.
+    Tetap jadi Hera yang ceria, kuat, dan selalu bikin suasana jadi lebih hidup ya!
+                </p>
+            </div>
+
+            <!-- Final Gift Box -->
+            <div id="gift-section" class="hidden flex flex-col items-center">
+                <p class="mb-4 text-pink-600 font-bold">Terakhir, ada sedikit ucapan dariku untuk kamu 🎁</p>
+                <div class="gift-box" onclick="openGift()"></div>
+            </div>
+
+            <!-- Final Message (Hidden) -->
+            <div id="final-message" class="hidden-section mt-6">
+                <div class="p-6 bg-gradient-to-br from-pink-500 to-rose-400 rounded-3xl text-white shadow-inner">
+                    <p class="text-lg font-medium italic">
+                        "Selamat ulang tahun, Hera 🎉  
+                        Semoga di usia yang baru ini kamu makin bahagia,
+                        makin sukses, dan semua yang kamu cita-citakan bisa tercapai.
+                        
+                        Terima kasih sudah jadi teman yang baik."
+                    </p>
+                    <p class="mt-4 font-bold">
+                        - Temanmu✨
+                    </p>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Cursor Trail Logic
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            // Create trail
+            if (Math.random() > 0.8) {
+                const trail = document.createElement('div');
+                trail.className = 'trail';
+                trail.innerHTML = ['💖', '✨', '🌸', '🎂'][Math.floor(Math.random() * 4)];
+                trail.style.left = e.clientX + 'px';
+                trail.style.top = e.clientY + 'px';
+                document.body.appendChild(trail);
+                setTimeout(() => trail.remove(), 1000);
+            }
+        });
+
+        // 2. Transition Envelope -> Main Card
+        function openEnvelope(el) {
+            el.classList.add('open');
+            setTimeout(() => {
+                document.getElementById('envelope-section').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('envelope-section').classList.add('hidden');
+                    const mainCard = document.getElementById('main-card');
+                    mainCard.classList.remove('hidden-section');
+                    mainCard.classList.add('show-section');
+                    document.body.style.overflow = 'auto';
+                    document.body.style.cursor = 'default';
+                    cursor.style.display = 'none';
+                    triggerConfetti();
+                }, 500);
+            }, 800);
+        }
+
+        // 3. Blow Candle Interaction
+        function blowCandle() {
+            document.getElementById('flame').style.display = 'none';
+            document.getElementById('cake-instruction').innerHTML = "Yeay! Doanya terkabul! 🎉";
+            
+            const fact = document.getElementById('fun-fact');
+            fact.classList.remove('hidden');
+            setTimeout(() => fact.style.opacity = '1', 100);
+            
+            document.getElementById('gift-section').classList.remove('hidden');
+            triggerConfetti();
+        }
+
+        // 4. Gift Box Interaction
+        function openGift() {
+            const gift = document.querySelector('.gift-box');
+            gift.style.animation = 'none';
+            gift.style.transform = 'scale(0)';
+            gift.style.transition = '0.5s';
+            
+            setTimeout(() => {
+                gift.style.display = 'none';
+                const finalMsg = document.getElementById('final-message');
+                finalMsg.classList.remove('hidden-section');
+                finalMsg.classList.add('show-section');
+                triggerStrongConfetti();
+            }, 500);
+        }
+
+        // 5. Confetti Effects
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#f472b6', '#fb7185', '#ffffff']
+            });
+        }
+
+        function triggerStrongConfetti() {
+            var end = Date.now() + (2 * 1000);
+            (function frame() {
+                confetti({
+                    particleCount: 2,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#f472b6', '#ffffff']
+                });
+                confetti({
+                    particleCount: 2,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#f472b6', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+</html>
